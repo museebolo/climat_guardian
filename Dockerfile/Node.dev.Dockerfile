@@ -1,4 +1,5 @@
-FROM node:20.12.2-alpine3.19
+FROM node:24-alpine
+
 WORKDIR /var/www/memoires-info/html/
 
 ENTRYPOINT ["npm", "run", "dev"]

@@ -1,11 +1,11 @@
-FROM node:20.12.2-alpine3.19 as base
+FROM node:24-alpine AS base
 
 # node 20, build the application
 FROM base
 WORKDIR /app
 COPY ../nextjs-interface .
-RUN npm install
-RUN node_modules/.bin/next build
+RUN npm ci 
+RUN npm run build
 
 # serve the application
 FROM base
