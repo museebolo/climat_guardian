@@ -5,39 +5,59 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 20
-      - name: copie .env file
-        run: | 
+      - name: Copy environment files
+        run: |
           cp .env.example .env
           cp esp32/config/secrets.yaml.example esp32/config/secrets.yaml
-
-      - name: generate random jwt secret token
+      - name: Generate random JWT secret
         run: |
-          sed -i '/JWT_SECRET/d' .env
-          echo "JWT_SECRET=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)" >> .env
-
-      - name: generate random password for jwt token
+          sed -i '/^JWT_SECRET=/d' .env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+      - name: Generate random PostgreSQL password
         run: |
-          sed -i '/POSTGRES_PASSWORD/d' .env
-          echo "POSTGRES_PASSWORD=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)" >> .env
-
-      - name: build and test
+          sed -i '/^POSTGRES_PASSWORD=/d' .env
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
+      - name: Build and start services
         run: docker compose -f docker-compose.prod.yml up -d --remove-orphans --build
-
-      - name: test login with admin return token
+      - name: Test admin login
+        shell: bash
         run: |
-          sleep 10
-          export TOKEN=$(curl -X POST -k -H "Content-Type: application/json" -d '{"username": "admin", "password": "admin"}' https://localhost/php/login | jq ".token")
-          if [ "$TOKEN" == "null" ] || [ -z "$TOKEN" ]; then
-            echo "token is empty"
-            exit 1
-          fi
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --insecure --connect-timeout 5 --max-time 10 \
+              -X POST -H "Content-Type: application/json" -d '{"username": "admin", "password": "admin"}' \
+              https://localhost/php/login |
+              jq -e '.token | strings | select(length > 0)' > /dev/null
+            then
+              echo "Admin login successful"
+              exit 0
+            fi
+            echo "Login attempt ${attempt}/30 failed"
+            if [ "$attempt" -lt 30 ]; then
+              sleep 5
+            fi
+          done
+          echo "Admin login failed after 30 attempts"
+          exit 1
+      - name: Display Docker diagnostics
+        if: failure()
+        run: |
+          docker compose -f docker-compose.prod.yml ps -a
+          docker compose -f docker-compose.prod.yml logs --no-color --tail=200
+      - name: Stop and remove containers
+        if: always()
+        run: |
+          docker compose -f docker-compose.prod.yml down --remove-orphans
