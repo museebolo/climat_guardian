@@ -1,10 +1,8 @@
 import js from "@eslint/js";
 import globals from "globals";
 import nextPlugin from "@next/eslint-plugin-next";
-import reactPlugin from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
-import tsParser from "@typescript-eslint/parser";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
+import tseslint from "typescript-eslint";
 
 export default [
   js.configs.recommended,
@@ -18,7 +16,7 @@ export default [
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
-      parser: tsParser,
+      parser: tseslint.parser,
       parserOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
@@ -31,17 +29,11 @@ export default [
     },
     plugins: {
       "@next/next": nextPlugin,
-      react: reactPlugin,
       "react-hooks": reactHooks,
-      "@typescript-eslint": tsPlugin,
+      "@typescript-eslint": tseslint.plugin,
     },
     rules: {
       "no-undef": "off",
-      "react/react-in-jsx-scope": "off",
-      "react/jsx-uses-react": "off",
-
-      "react/no-unescaped-entities": "off",
-
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",
