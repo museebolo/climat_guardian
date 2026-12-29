@@ -9,7 +9,7 @@ The goal of this project is to monitor the temperature and humidity of the diffe
 ## Documentation and development
 
 If you are interested in contributing or want to make specific configuration changes,
-don't hesitate to check the [documentation](./docs). You will find information
+don't hesitate to check the [documentation](./doc). You will find information
 to set up the development environment, architecture considerations and some details
 to correctly use the tooling.
 
