@@ -39,7 +39,8 @@ export const fetchWithAuth = async (url: string) => {
     });
     if (!response.ok) {
       if (response.status === 401) {
-        window.location.href = "/login";
+        // Reload the application when authentication is rejected.
+        window.location.assign(new URL("/login", window.location.origin).href);
       }
       throw new Error(`HTTP error! Status: ${response.status} URL: ${url}`);
     }

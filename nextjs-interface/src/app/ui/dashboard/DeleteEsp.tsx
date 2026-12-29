@@ -37,7 +37,10 @@ export default function DeleteEsp({ id }: { id: string }) {
         },
       });
 
-      window.location.href = `/dashboard`;
+      // Reload the application to refresh the ESP list after deletion.
+      window.location.assign(
+        new URL("/dashboard", window.location.origin).href,
+      );
 
       if (!response.ok) {
         console.error(

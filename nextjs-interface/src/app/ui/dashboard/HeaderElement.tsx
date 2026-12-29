@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import Link from "next/link";
 import DarkModeToggle from "@/app/ui/all/DarkModeToggle";
 
@@ -18,8 +17,10 @@ import { CircleUser, Landmark, Menu } from "lucide-react";
 
 const logout = () => {
   document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  window.location.href = "/";
   localStorage.clear();
+
+  // Reload the application to discard authenticated client state.
+  window.location.assign(new URL("/", window.location.origin).href);
 };
 export function HeaderElement() {
   return (

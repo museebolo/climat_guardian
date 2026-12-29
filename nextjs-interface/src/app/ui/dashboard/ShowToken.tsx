@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 import { copyToClipboard } from "@/lib/utils";
 import { useFetchToken } from "@/lib/data";

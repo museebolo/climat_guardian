@@ -21,9 +21,14 @@ import {
 // import libraries
 import { differenceInDays, endOfWeek, format, startOfWeek } from "date-fns";
 import { DateRange } from "react-day-picker";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
-import { notFound, useRouter, useSearchParams } from "next/navigation";
+import {
+  notFound,
+  useParams,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 
 import RenameElement from "@/app/ui/dashboard/RenameElement";
 import useFindIpById from "@/lib/data";
@@ -38,7 +43,8 @@ import DeleteEsp from "@/app/ui/dashboard/DeleteEsp";
 // import NotFound from "@/app/dashboard/esp/[espId]/not-found";
 
 // main component
-export default function Page({ params }: { params: any }) {
+export default function Page() {
+  const params = useParams<{ espId: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -128,7 +134,7 @@ export default function Page({ params }: { params: any }) {
     // }
   }, [searchParams, router, ip]);
 
-  const handleSelect = (value: any) => {
+  const handleSelect = (value: string) => {
     setPrecision(value);
     router.push(
       `/dashboard/esp/${params.espId}?precision=${value}&from=${date?.from?.toISOString()}&to=${date?.to?.toISOString()}`,

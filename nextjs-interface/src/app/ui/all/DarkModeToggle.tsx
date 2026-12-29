@@ -7,7 +7,11 @@ const DarkModeToggle = () => {
 
   React.useEffect(() => {
     const classList = document.body.classList;
-    darkMode ? classList.add("dark") : classList.remove("dark");
+    if (darkMode) {
+      classList.add("dark");
+    } else {
+      classList.remove("dark");
+    }
   }, [darkMode]);
 
   return (
