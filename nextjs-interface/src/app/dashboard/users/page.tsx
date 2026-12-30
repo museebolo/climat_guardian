@@ -1,5 +1,5 @@
 "use client";
-import React, { useState /*, useEffect*/ } from "react";
+import { useState /*, useEffect*/ } from "react";
 import { useAllUsers } from "@/lib/data";
 import { User } from "lucide-react";
 import { AddUserElement } from "@/app/ui/dashboard/AddUserElement";

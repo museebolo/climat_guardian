@@ -1,4 +1,4 @@
-export function getCookie(cname: any) {
+export function getCookie(cname: string) {
   if (typeof window === "undefined") {
     return ""; // Early return if not in browser environment
   }
@@ -19,7 +19,10 @@ export function getCookie(cname: any) {
   return "";
 }
 
-export function setCookie(name: { name: string; value: any }) {
+export function setCookie(name: {
+  name: string;
+  value: string | number | boolean;
+}) {
   if (typeof window === "undefined") {
     return;
   }

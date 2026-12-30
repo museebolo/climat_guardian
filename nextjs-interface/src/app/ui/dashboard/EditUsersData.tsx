@@ -33,7 +33,7 @@ export default function EditUsersData({
     const token = getToken();
 
     // Construire dynamiquement les données à envoyer
-    const updateData: Partial<any> = {};
+    const updateData: Partial<user> = {};
     if (newUsername.trim() !== "") {
       updateData.username = newUsername;
     }
@@ -67,8 +67,10 @@ export default function EditUsersData({
       } else {
         setMessage(userMessage.errorEditUser);
       }
-    } catch (error: any) {
-      console.error("Erreur: " + error.message);
+    } catch (error: unknown) {
+      console.error(
+        "Erreur: " + (error instanceof Error ? error.message : String(error)),
+      );
     }
   };
 

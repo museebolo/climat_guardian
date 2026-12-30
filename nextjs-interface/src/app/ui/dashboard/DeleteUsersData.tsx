@@ -55,8 +55,10 @@ export default function DeleteUserData({
       // Remove user from local state after successful deletion
       setUsers(users.filter((user) => user.username !== username));
       setIsOpen(false);
-    } catch (error: any) {
-      console.error("Erreur :" + error.message);
+    } catch (error: unknown) {
+      console.error(
+        "Erreur :" + (error instanceof Error ? error.message : String(error)),
+      );
     }
   };
 

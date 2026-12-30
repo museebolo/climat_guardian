@@ -1,5 +1,3 @@
-import React from "react";
-
 export function PlanIcon() {
   return (
     <svg

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import React, { useState } from "react";
+import { useState } from "react";
 import ShowToken from "@/app/ui/dashboard/ShowToken";
 
 export default function SeeToken({ ip }: { ip: string }) {

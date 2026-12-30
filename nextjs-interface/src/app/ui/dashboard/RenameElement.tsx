@@ -25,7 +25,10 @@ export default function RenameElement({ id }: { id: string }) {
       },
       body: JSON.stringify({ name: newName }),
     });
-    window.location.href = `/dashboard/esp/${id}`;
+    // Reload the page to refresh the ESP name without changing its ID.
+    window.location.assign(
+      new URL(`/dashboard/esp/${id}`, window.location.origin).href,
+    );
     if (!response.ok) {
       const errorData = await response.json();
       console.error(`An error occurred: ${response.status}`, errorData);

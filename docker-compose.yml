@@ -73,9 +73,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile/Node.dev.Dockerfile
-    image: interface-memoires-info
+    image: interface-memoires-info-dev
     volumes:
       - "./nextjs-interface:/var/www/memoires-info/html/"
+      - type: volume
+        source: interface-node-modules
+        target: /var/www/memoires-info/html/node_modules
+        volume:
+          nocopy: true
 
   web:
     build:
@@ -97,3 +102,6 @@ services:
       - interface
       - adminer
       - esphome
+
+volumes:
+  interface-node-modules: {}

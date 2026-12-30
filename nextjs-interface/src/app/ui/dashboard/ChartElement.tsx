@@ -26,7 +26,7 @@ export function ChartElement({ data }: { data: avgData[] }) {
   const router = useRouter();
   const [message, setMessage] = useState<React.ReactNode | null>(null);
 
-  let textColor = darkMode ? "white" : "";
+  const textColor = darkMode ? "white" : "";
 
   if (!Array.isArray(data)) {
     console.error("Les données ne sont pas un array ou ne sont pas définie");

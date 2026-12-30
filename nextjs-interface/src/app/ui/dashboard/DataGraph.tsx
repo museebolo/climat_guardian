@@ -11,7 +11,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import React, {
+import {
   useContext,
   //useEffect,
   useState,
@@ -38,6 +38,19 @@ import { DateRangeElement } from "@/app/ui/dashboard/DateRangeElement";
 import { Check, CornerLeftDown, CornerRightDown } from "lucide-react";
 import { ThemeContext } from "@/lib/Theme";
 import { avgData } from "@/lib/context";
+
+interface AllSensorsChartData {
+  date: string;
+  avg_temperature: number[];
+  avg_humidity: number[];
+}
+
+interface ComparisonChartData extends avgData {
+  avg_temperature_esp1?: number;
+  avg_humidity_esp1?: number;
+  avg_temperature_esp2?: number;
+  avg_humidity_esp2?: number;
+}
 
 export default function DataGraph() {
   return (
@@ -94,13 +107,13 @@ function DataGraphContent() {
   //const [precision, setPrecision] = useState("Day");
   const esp = useAllEsp();
 
-  let allDataEsp1: avgData[] | null = useFetchData(
+  const allDataEsp1: avgData[] | null = useFetchData(
     effectivePrecision,
     ip1,
     from,
     to,
   );
-  let allDataEsp2: avgData[] | null = useFetchData(
+  const allDataEsp2: avgData[] | null = useFetchData(
     effectivePrecision,
     ip2,
     from,
@@ -173,25 +186,27 @@ function DataGraphContent() {
 
   const allDataEsp = useFetchAllData(effectivePrecision, from, to);
 
-  const combinedData = useMemo(() => {
-    const map = new Map<string, any>();
-
+  const combinedData = useMemo<
+    (AllSensorsChartData | ComparisonChartData)[]
+  >(() => {
     if (selectedOption === "1" && Array.isArray(allDataEsp)) {
+      const map = new Map<string, AllSensorsChartData>();
+
       allDataEsp.forEach((data) => {
-        if (!map.has(data.date)) {
-          map.set(data.date, {
-            date: data.date,
-            avg_temperature: [],
-            avg_humidity: [],
-          });
-        }
-        const existing = map.get(data.date);
+        const existing = map.get(data.date) ?? {
+          date: data.date,
+          avg_temperature: [],
+          avg_humidity: [],
+        };
+
         existing.avg_temperature.push(data.avg_temperature);
         existing.avg_humidity.push(data.avg_humidity);
         map.set(data.date, existing);
       });
       return Array.from(map.values());
     }
+
+    const map = new Map<string, ComparisonChartData>();
 
     if (Array.isArray(allDataEsp1)) {
       allDataEsp1.forEach((data) => {
@@ -205,8 +220,9 @@ function DataGraphContent() {
 
     if (Array.isArray(allDataEsp2)) {
       allDataEsp2.forEach((data) => {
-        if (map.has(data.date)) {
-          const existing = map.get(data.date);
+        const existing = map.get(data.date);
+
+        if (existing !== undefined) {
           map.set(data.date, {
             ...existing,
             avg_temperature_esp2: data.avg_temperature,
@@ -226,7 +242,7 @@ function DataGraphContent() {
   }, [selectedOption, allDataEsp, allDataEsp1, allDataEsp2]);
 
   const { darkMode } = useContext(ThemeContext);
-  let textColor = darkMode ? "white" : "";
+  const textColor = darkMode ? "white" : "";
 
   //useEffect(() => {
   //  const params = new URLSearchParams(window.location.search);
@@ -276,7 +292,7 @@ function DataGraphContent() {
     setQuery({ from: fromIso, to: toIso });
   };
 
-  const handleSelect = (value: any) => {
+  const handleSelect = (value: string) => {
     //const query = new URLSearchParams(window.location.search);
     const nextPrecision =
       dateRangeInDays > 7 && value === "Hour" ? "Day" : value;

@@ -1,9 +1,10 @@
 import { useLastData } from "@/lib/data";
+import type { esp } from "@/lib/context";
 import { PieChartTemperature } from "@/app/ui/dashboard/PieChartTemperature";
 import { PieChartHumidity } from "@/app/ui/dashboard/PieChartHumidity";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 
-export default function DataCircle({ esp }: { esp: any }) {
+export default function DataCircle({ esp }: { esp: esp }) {
   const ip = esp.ip;
   const temperature = useLastData("temperature", ip);
   const humidity = useLastData("humidity", ip);
