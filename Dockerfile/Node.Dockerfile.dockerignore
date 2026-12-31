@@ -1,0 +1,36 @@
+# Exclude the repository by default.
+**
+
+# Allow the frontend directory and required build inputs.
+!nextjs-interface/
+nextjs-interface/**
+
+!nextjs-interface/package.json
+!nextjs-interface/package-lock.json
+!nextjs-interface/next.config.mjs
+!nextjs-interface/postcss.config.mjs
+!nextjs-interface/tsconfig.json
+
+!nextjs-interface/src/
+!nextjs-interface/src/**
+
+!nextjs-interface/public/
+!nextjs-interface/public/**
+
+# Exclude local dependencies, build outputs and sensitive files.
+**/node_modules
+**/.next
+**/out
+**/build
+**/coverage
+**/.git
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.tsbuildinfo
+**/.npmrc
+
+# Allow the validated project-level npm policy.
+!nextjs-interface/.npmrc
